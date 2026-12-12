@@ -1,38 +1,37 @@
+@media (max-width: 768px) {}
 .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
+    inset: 0 0 auto;
     height: 72px;
-    padding: 0 32px;
-    background: rgba(11, 18, 32, 0.86);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    padding: 8px max(16px, calc((100vw - 1180px) / 2));
     color: white;
+    background: rgba(15, 23, 42, 0.94);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    backdrop-filter: blur(14px);
     display: flex;
     align-items: center;
-    z-index: 1000;
     justify-content: space-between;
+    z-index: 100;
 }
 
-.navbar > div:first-child {
+.navbar-brand {
+    display: flex;
+    align-items: center;
     gap: 10px;
 }
 
 .logo {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
     cursor: pointer;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
 .nav-bar-text {
     margin: 0;
     font-size: 1.05rem;
-    font-weight: 750;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 .logout-back-container {
@@ -41,67 +40,43 @@
     align-items: center;
 }
 
-.back-button,
-.logout-button {
-    min-height: 38px;
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 180ms ease;
-}
-
+.logout-button,
 .back-button {
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.back-button:hover {
-    background: rgba(255, 255, 255, 0.14);
-    transform: translateY(-1px);
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 160ms ease;
 }
 
 .logout-button {
-    background: rgba(211, 47, 47, 0.1);
-    border: 1px solid rgba(255, 123, 123, 0.32);
-    color: #ff9f9f;
+    background: transparent;
+    border: 1px solid rgba(248, 113, 113, 0.7);
+    color: #fecaca;
 }
 
 .logout-button:hover {
-    background: rgba(211, 47, 47, 0.2);
-    transform: translateY(-1px);
+    background: rgba(220, 38, 38, 0.16);
+}
+
+.back-button {
+    background: #334155;
+    border: 1px solid #475569;
+    color: white;
+}
+
+.back-button:hover {
+    background: #475569;
 }
 
 @media (max-width: 768px) {
-    .navbar {
-        height: 64px;
-        padding: 0 16px;
-    }
-
-    .logo {
-        width: 38px;
-        height: 38px;
-    }
-
-    .nav-bar-text {
-        font-size: 0.95rem;
-    }
-
-    .back-button,
-    .logout-button {
-        min-height: 36px;
-        padding: 7px 10px;
-        font-size: 0.8rem;
-    }
+    .navbar { height: 64px; padding: 7px 12px; }
+    .logo { width: 42px; height: 42px; }
+    .nav-bar-text { font-size: 0.95rem; }
 }
 
 @media (max-width: 480px) {
-    .nav-bar-text {
-        max-width: 130px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
+    .nav-bar-text { display: none; }
+    .logout-button,
+    .back-button { min-height: 38px; padding: 7px 10px; font-size: 0.875rem; }
 }

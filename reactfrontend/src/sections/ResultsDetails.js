@@ -10,7 +10,7 @@ const ResultsDetails = () => {
       }, []);
 
     return (
-        <div style={{ padding: "20px" }}>
+        <div className="results-placeholder">
             <h2 className="section-header">Results Details for {eventTitle}: {gameId}</h2>
             <div style={{ textAlign: "center", color: "white" }}>
                 <img src="/ConstructionFranny.png" alt="Construction Franny" style={{ width: "180px" }} />
