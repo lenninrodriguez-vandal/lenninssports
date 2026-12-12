@@ -21,6 +21,10 @@
     margin-top: 10px;
 }
 
+.selected-team-name {
+    display: none;
+}
+
 .remove-button {
     display: contents;
     cursor: pointer;
