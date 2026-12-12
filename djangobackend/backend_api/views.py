@@ -514,3 +514,40 @@ def team_rss(request):
     response = JsonResponse(data)
     response["Access-Control-Allow-Origin"] = "*"
     return response
+
+@api_view(["GET"])
+# @authentication_classes([CookieJWTAuthentication])
+# @permission_classes([IsAuthenticated])
+def event_details(request):
+    event_id = request.GET.get("event_id")
+
+    if not event_id:
+        return JsonResponse({"error": "no event_id found in request to event_details!"}, status=400)
+    
+    cache_key = f"event_details_{event_id}"
+    data = cache.get(cache_key)
+
+    if not data:
+        data = {}
+        event_urls = {
+            "details": "lookupevent.php?id={}",
+            "stats": "lookupeventstats.php?id={}",
+            "lineups": "lookuplineup.php?id={}",
+            "timeline": "lookuptimeline.php?id={}",
+        }
+        
+        for key, url in event_urls.items():
+            response = requests.get(BASE_SPORT_DB_URL + url.format(event_id))
+            if response.status_code == 200:
+                try:
+                    call_data = response.json()
+                    first_key = next(iter(call_data.keys()), None)
+                    data[key] = call_data.get(first_key, []) if first_key else []
+                except (ValueError, KeyError):
+                    data[key] = []
+            else:
+                data[key] = []
+
+        cache.set(cache_key, data, timeout=1 * HOUR)
+
+    return JsonResponse(data)
