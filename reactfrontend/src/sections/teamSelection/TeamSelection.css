@@ -1,48 +1,237 @@
-.MuiSelect-select {
-    color: white !important;
+.team-selection-container {
+    max-width: 980px;
+    margin: 0 auto;
 }
 
-.MuiInputLabel-root {
-    color: white !important;
+.team-selection-header {
+    margin-bottom: 22px;
 }
 
-.MuiBox-root {
-    color: white !important;
+.team-selection-header h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
 }
 
-.MuiSelect-select .MuiSelect-outlined {
-    color: white !important;
+.team-selection-header p {
+    max-width: 620px;
+    margin: 10px 0 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.team-selection-panel {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(12px);
+}
+
+.team-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.team-filter-grid .MuiFormControl-root {
+    margin: 0;
+}
+
+.team-filter-grid .MuiOutlinedInput-root,
+.team-filter-grid .MuiInputLabel-root {
+    color: #dfe7f5;
+}
+
+.team-filter-grid .MuiOutlinedInput-notchedOutline {
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.team-filter-grid .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+.team-filter-grid .Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: var(--accent) !important;
+}
+
+.team-filter-grid .MuiSvgIcon-root,
+.team-filter-grid .MuiSelect-icon {
+    color: #b8c4d8 !important;
+}
+
+.team-selection-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.team-selection-actions .MuiButton-root,
+.team-selection-footer .MuiButton-root {
+    min-height: 42px;
+    border-radius: 10px;
+    text-transform: none;
+    font-weight: 750;
+    box-shadow: none;
+}
+
+.team-selection-actions .MuiButton-contained {
+    background: var(--accent);
+}
+
+.team-selection-actions .MuiButton-contained:hover {
+    background: var(--accent-strong);
+}
+
+.team-selection-actions .MuiButton-outlined {
+    color: #dfe7f5;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.selected-teams-section {
+    margin-top: 24px;
+}
+
+.selected-teams-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.selected-teams-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.selected-teams-count {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.selected-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
 }
 
 .selected-team-div {
     position: relative;
-    display: inline-flex;
-    margin-right: 5px;
-    margin-top: 10px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: 180ms ease;
+}
+
+.selected-team-div:hover {
+    border-color: rgba(255, 255, 255, 0.19);
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+.selected-team-div img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.selected-team-name {
+    min-width: 0;
+    max-width: 82px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.25;
 }
 
 .remove-button {
-    display: contents;
-    cursor: pointer;
     position: absolute;
-    top: 0px;
-    right:0px;
+    top: 7px;
+    right: 7px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(11, 18, 32, 0.72);
+    color: #ff9f9f;
+    cursor: pointer;
 }
 
-.css-w76bbz-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-w76bbz-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-w76bbz-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
-    padding-right: 32px;
-    color: white;
+.team-selection-footer {
     display: flex;
-    align-items: center;
-}
-label {
-    color: white;
-}
-
-.css-lohd6h-MuiSvgIcon-root-MuiSelect-icon {
-    color: white !important;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
 }
 
-.css-d551zc-MuiSvgIcon-root-MuiSelect-icon {
-    color: white !important;
+.team-selection-footer .MuiButton-contained {
+    background: #25a67a;
+}
+
+.team-selection-footer .MuiButton-contained:hover {
+    background: #2db988;
+}
+
+.team-selection-footer .MuiButton-outlined {
+    color: #ff9f9f;
+    border-color: rgba(255, 159, 159, 0.28);
+}
+
+.team-selection-footer .MuiButton-outlined:hover {
+    border-color: rgba(255, 159, 159, 0.45);
+    background: rgba(211, 47, 47, 0.08);
+}
+
+.MuiMenuPaper-root,
+.MuiPopover-paper {
+    border: 1px solid var(--border);
+    background: #151f31 !important;
+    color: var(--text);
+}
+
+.MuiMenuItem-root:hover,
+.MuiMenuItem-root.Mui-selected {
+    background: rgba(79, 140, 255, 0.12) !important;
+}
+
+@media (max-width: 700px) {
+    .team-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .team-selection-panel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .selected-teams-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .team-selection-actions,
+    .team-selection-footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .selected-teams-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .team-selection-actions,
+    .team-selection-footer {
+        grid-template-columns: 1fr;
+    }
 }
