@@ -62,7 +62,7 @@ class DeleteUserView(generics.DestroyAPIView):
         """Delete the user and clear their JWT cookie"""
         user = self.get_object()
         user.delete()  # Delete the user from the database
-        
+
         response = Response({"message": "User deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
         response.delete_cookie("access_token", domain=DOMAIN)  # Remove JWT token
         response.delete_cookie("refresh_token", domain=DOMAIN)
@@ -76,7 +76,7 @@ class UserDetailView(APIView):
     def get(self, request):
         serializer = CustomUserSerializer(request.user)
         return Response(serializer.data)
-    
+
 class UpdateFavoriteTeamsView(APIView):
     authentication_classes = [CookieJWTAuthentication]
     permission_classes = [IsAuthenticated]
@@ -110,7 +110,7 @@ class CookieTokenObtainPairView(APIView):
         if user is not None:
             refresh = RefreshToken.for_user(user)
             jwt_auth_expiry_timestamp = refresh.access_token["exp"]
-            
+
             access_token = str(refresh.access_token)
 
 
@@ -149,7 +149,7 @@ class CookieTokenObtainPairView(APIView):
             return response
         else:
             return Response({"error": "Invalid username or password"}, status=status.HTTP_401_UNAUTHORIZED)
-        
+
 class CookieTokenRefreshView(APIView):
     """
     Custom refresh token view that updates the access_token, refresh_token, and auth_expiry cookies.
@@ -205,7 +205,7 @@ class CookieTokenRefreshView(APIView):
 
         except InvalidToken:
             return Response({"error": "Invalid refresh token"}, status=status.HTTP_401_UNAUTHORIZED)
-        
+
 class LogoutView(APIView):
     """
     Logout view that clears JWT cookies.
@@ -229,7 +229,7 @@ def team_details(request):
 
     if not team_id:
         return JsonResponse({"error": "required team_id parameter not found in request!"}, status=400)
-    
+
     cache_key = f"team_details_{team_id}"
     data = cache.get(cache_key)
 
@@ -252,7 +252,7 @@ def upcoming_games(request):
 
     if not team_id:
         return JsonResponse({"error": "required team_id parameter not found in request!"}, status=400)
-    
+
     cache_key = f"upcoming_{team_id}"
     data = cache.get(cache_key)
 
@@ -264,9 +264,9 @@ def upcoming_games(request):
             cache.set(cache_key, data, timeout=2 * MINUTE)
         else:
             return JsonResponse({"error": f"Failed to retrieve upcoming_games from {url} with team_id: {team_id}"}, status=response.status_code)
-        
+
     return JsonResponse(data)
-    
+
 @api_view(["GET"])
 @authentication_classes([CookieJWTAuthentication])
 @permission_classes([IsAuthenticated])
@@ -275,7 +275,7 @@ def past_games(request):
 
     if not team_id:
         return JsonResponse({"error": "required team_id parameter not found in request!"}, status=400)
-    
+
     cache_key = f"past_{team_id}"
     data = cache.get(cache_key)
 
@@ -287,7 +287,7 @@ def past_games(request):
             cache.set(cache_key, data, timeout=2 * MINUTE)
         else:
             return JsonResponse({"error": f"Failed to retrieve past_games from {url} with team_id: {team_id}"}, status=response.status_code)
-        
+
     return JsonResponse(data)
 
 @api_view(["GET"])
@@ -335,7 +335,7 @@ def players_by_team(request):
 
     if not team_id:
         return JsonResponse({"error": "required team_id parameter not found in request!"}, status=400)
-    
+
     cache_key = f"players_by_team_{team_id}"
     data = cache.get(cache_key)
 
@@ -347,7 +347,7 @@ def players_by_team(request):
             cache.set(cache_key, data, timeout=HOUR * 24)
         else:
             return JsonResponse({"error": f"Failed to retrieve players with url: {url}"})
-        
+
     return JsonResponse(data)
 
 @api_view(["GET"])
@@ -366,7 +366,7 @@ def countries(request):
             cache.set(cache_key, data, timeout =HOUR * 24)
         else:
             return JsonResponse({"error": f"Failed to retrieve countries with url: {url}"})
-        
+
     return JsonResponse(data)
 
 @api_view(["GET"])
@@ -401,7 +401,7 @@ def teams_by_league(request):
 
     if not league_id:
         return JsonResponse({"error": "No league_id found in request!"}, status=400)
-    
+
     cache_key = f"teams_by_league_{league_id}"
     data = cache.get(cache_key)
 
@@ -423,7 +423,7 @@ def parse_rss_feed(xml_data):
     """General parser to extract relevant data from an RSS or Atom feed."""
     root = ET.fromstring(xml_data)
     items = []
-    
+
     # Detect RSS vs. Atom
     if root.tag == "rss" or root.find("channel") is not None:
         # RSS Feed
@@ -433,7 +433,7 @@ def parse_rss_feed(xml_data):
         # Atom Feed
         for entry in root.findall(".//{http://www.w3.org/2005/Atom}entry"):
             items.append(parse_atom_entry(entry))
-    
+
     return {"rss_feed": items}
 
 def parse_rss_item(item):
@@ -478,7 +478,7 @@ def extract_image(item):
     media_content = item.find("media:content")
     if media_content is not None and "url" in media_content.attrib:
         return media_content.attrib["url"]
-    
+
     # Try extracting from description
     description = extract_description(item)
     soup = BeautifulSoup(description, "html.parser")
@@ -494,17 +494,17 @@ def clean_html(html):
 @permission_classes([IsAuthenticated])
 def team_rss(request):
     rss_url = request.GET.get("url")
-    
+
     if not rss_url:
         return JsonResponse({"error": "No url found in team_rss request!"}, status=400)
-    
+
     cache_key = rss_url
     data = cache.get(cache_key)
-    
+
     if not data:
         headers = {"User-Agent": "Mozilla/5.0"}
         response = requests.get(rss_url, headers=headers, timeout=10)
-        
+
         if response.status_code == 200:
             try:
                 data = parse_rss_feed(response.text)
@@ -513,7 +513,44 @@ def team_rss(request):
                 return JsonResponse({"rss_feed": [], "error": "error parsing xml rss feed"}, status=500)
         else:
             return JsonResponse({"rss_feed": [], "error": f"Failed to fetch RSS feed: {rss_url}"}, status=response.status_code)
-    
+
     response = JsonResponse(data)
     response["Access-Control-Allow-Origin"] = "*"
     return response
+
+@api_view(["GET"])
+# @authentication_classes([CookieJWTAuthentication])
+# @permission_classes([IsAuthenticated])
+def event_details(request):
+    event_id = request.GET.get("event_id")
+
+    if not event_id:
+        return JsonResponse({"error": "no event_id found in request to event_details!"}, status=400)
+
+    cache_key = f"event_details_{event_id}"
+    data = cache.get(cache_key)
+
+    if not data:
+        data = {}
+        event_urls = {
+            "details": "lookupevent.php?id={}",
+            "stats": "lookupeventstats.php?id={}",
+            "lineups": "lookuplineup.php?id={}",
+            "timeline": "lookuptimeline.php?id={}",
+        }
+
+        for key, url in event_urls.items():
+            response = requests.get(BASE_SPORT_DB_URL + url.format(event_id))
+            if response.status_code == 200:
+                try:
+                    call_data = response.json()
+                    first_key = next(iter(call_data.keys()), None)
+                    data[key] = call_data.get(first_key, []) if first_key else []
+                except (ValueError, KeyError):
+                    data[key] = []
+            else:
+                data[key] = []
+
+        cache.set(cache_key, data, timeout=1 * HOUR)
+
+    return JsonResponse(data)
