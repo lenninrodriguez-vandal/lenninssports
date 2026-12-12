@@ -412,7 +412,10 @@ def teams_by_league(request):
             data = response.json()
             cache.set(cache_key, data, timeout=HOUR * 24)
         else:
-            return JsonResponse({"error": f"Failed to retrieve teams by league with url: {url}"})
+            return JsonResponse(
+                {"error": "Failed to retrieve teams for the selected league."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
 
     return JsonResponse(data)
 

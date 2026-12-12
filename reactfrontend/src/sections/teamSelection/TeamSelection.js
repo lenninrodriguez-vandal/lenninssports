@@ -32,6 +32,7 @@ const TeamSelection = () => {
     const [selectedSingleTeam, setSelectedSingleTeam] = useState("");
     const [leaguesLoading, setLeaguesLoading] = useState(false);
     const [teamsLoading, setTeamsLoading] = useState(false);
+    const [teamsError, setTeamsError] = useState("");
 
     const navigate = useNavigate();
 
@@ -231,8 +232,10 @@ const TeamSelection = () => {
     }, [selectedCountry]);
 
     useEffect(() => {
-        setTeamsLoading(true);
+        setTeams([]);
+        setTeamsError("");
         if (selectedLeague) {
+            setTeamsLoading(true);
             fetch(`${BACKEND_URL}teams_by_league?league_id=${selectedLeague}`, {
                 method: "GET",
                 headers: {
@@ -240,13 +243,19 @@ const TeamSelection = () => {
                 },
                 credentials: "include"
             })
-            .then((res) => res.json())
-            .then((data) => {
-                setTeams(data.teams || [])
-                setTeamsLoading(false)
+            .then(async (res) => {
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "Failed to retrieve teams.");
+                }
+                setTeams(data.teams || []);
             })
+            .catch((err) => {
+                console.error("Error fetching teams:", err);
+                setTeamsError("Unable to load teams. Please try again.");
+            })
+            .finally(() => setTeamsLoading(false));
         } else {
-            setTeams([])
             setTeamsLoading(false);
         }
     }, [selectedLeague]);
@@ -330,6 +339,8 @@ const TeamSelection = () => {
                                     <PulseLoader size={10}/>
                                 </Box>
                             </MenuItem>
+                        ) : teamsError ? (
+                            <MenuItem disabled>{teamsError}</MenuItem>
                         ) : 
                         (teams.map((team) => (
                             <MenuItem key={team.idTeam} value={team.idTeam}><img style={{height: "20px", width:"20px", marginRight: "5px"}} alt={`${team.strTeam} Logo`} src={team.strBadge + "/preview"}/>{team.strTeam}</MenuItem>
