@@ -60,6 +60,10 @@
     object-fit: contain;
 }
 
+.selected-team-name {
+    display: none;
+}
+
 .remove-button {
     position: absolute;
     top: -7px;
