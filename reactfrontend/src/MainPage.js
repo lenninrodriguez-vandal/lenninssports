@@ -19,12 +19,7 @@ const MainPage = () => {
   return (
     <AuthProvider>
       <Router>
-        <div 
-          style={{ 
-            background: "#1e3c72",
-            minHeight: "100vh" 
-          }}
-        >
+        <div className="app-shell">
           <NavBar />
           <div className="content-wrapper">
             <Routes>
