@@ -1,85 +1,82 @@
+@media (max-width: 768px) {}
 .navbar {
     position: fixed;
-    top: 0;
-    width: 100%;
-    background: #333;
-    padding: 10px;
+    inset: 0 0 auto;
+    height: 72px;
+    padding: 8px max(16px, calc((100vw - 1180px) / 2));
     color: white;
+    background: rgba(15, 23, 42, 0.94);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    backdrop-filter: blur(14px);
     display: flex;
     align-items: center;
-    z-index: 10;
     justify-content: space-between;
+    z-index: 100;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .logo {
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
     cursor: pointer;
 }
 
 .nav-bar-text {
-    margin-left: 10px;
-    font-size: 1.2rem;
-}
-
-.back-button {
-    background-color: grey;
-    color: white;
-    padding: 8px 12px;
-    font-size: 1rem;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-right: 25px;
-}
-
-.back-button:hover {
-    background-color: darkgray;
-}
-
-/* Tablets */
-@media (max-width: 768px) {
-    .logo {
-        width: 50px;
-        height: 50px;
-    }
-
-    .nav-bar-text {
-        font-size: 1rem; 
-    }
-}
-
-/* Phones */
-@media (max-width: 480px) {
-    .logo {
-        width: 40px; 
-        height: 40px;
-    }
-
-    .nav-bar-text {
-        font-size: 0.9rem;
-    }
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 .logout-back-container {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-  }
-  
-  /* Logout Button Styling */
-  .logout-button {
-    background: none;
-    border: 1px solid #D32F2F;  /* A bold, recommended red */
-    color: #D32F2F;
-    padding: 8px 12px;
-    font-size: 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    margin-right: auto;
-  }
-  
-  .logout-button:hover {
-    background-color: rgba(211, 47, 47, 0.1); /* Light red hover background */
-  }
+}
+
+.logout-button,
+.back-button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 160ms ease;
+}
+
+.logout-button {
+    background: transparent;
+    border: 1px solid rgba(248, 113, 113, 0.7);
+    color: #fecaca;
+}
+
+.logout-button:hover {
+    background: rgba(220, 38, 38, 0.16);
+}
+
+.back-button {
+    background: #334155;
+    border: 1px solid #475569;
+    color: white;
+}
+
+.back-button:hover {
+    background: #475569;
+}
+
+@media (max-width: 768px) {
+    .navbar { height: 64px; padding: 7px 12px; }
+    .logo { width: 42px; height: 42px; }
+    .nav-bar-text { font-size: 0.95rem; }
+}
+
+@media (max-width: 480px) {
+    .nav-bar-text { display: none; }
+    .logout-button,
+    .back-button { min-height: 38px; padding: 7px 10px; font-size: 0.875rem; }
+}
