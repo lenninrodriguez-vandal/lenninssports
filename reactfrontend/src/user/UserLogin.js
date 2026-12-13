@@ -69,7 +69,7 @@ const UserLogin = () => {
                     <img src="/favicon.ico" alt="Logo" className="login-logo"/>
                     <h1>Lennin's Sports</h1>
                     <h3 className="login-title">Please login!</h3>
-                    {error && <p style={{ color: "red" }}>{error}</p>}
+                    {error && <p className="error-message">{error}</p>}
                     <input
                         type="text"
                         className="input-box"

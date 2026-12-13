@@ -1,0 +1,9 @@
+dashboard-page > section + section {
+  margin-top: 28px;
+}
+
+.dashboard-loading {
+  min-height: 55vh;
+  display: grid;
+  place-items: center;
+}

@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import Modal from '@mui/material/Modal';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import './UserLogin.css'
+import './UserProfile.css'
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL + '/'
 
@@ -64,12 +64,14 @@ const UserProfile = () => {
     });
 
     return (
-        <div style={{color: "white"}}>
+        <div className="profile-page">
             <h1>Profile</h1>
-            <p><strong>Username:</strong> {userName}</p>
-            <p><strong>First Name:</strong> {firstName}</p>
-            <p><strong>Last Name:</strong> {lastName}</p>
-            <p><strong>Email:</strong> {userEmail}</p>
+            <div className="profile-details">
+                <p><strong>Username:</strong> {userName}</p>
+                <p><strong>First Name:</strong> {firstName}</p>
+                <p><strong>Last Name:</strong> {lastName}</p>
+                <p><strong>Email:</strong> {userEmail}</p>
+            </div>
             <div style={{display: "flex"}}>
                 <Button
                     variant="contained"

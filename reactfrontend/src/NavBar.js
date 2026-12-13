@@ -54,7 +54,7 @@ const NavBar = () => {
 
     return (
         <nav className="navbar">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div className="navbar-brand">
                 <img
                     src="/favicon.ico"
                     alt="Logo"
@@ -65,7 +65,7 @@ const NavBar = () => {
             </div>
             {!isPublicPath && (
                 <div className="logout-back-container">
-                    <button className="logout-button" style={{marginRight: location.pathname === '/dashboard' ? "25px" : "auto"}} onClick={handleLogout}>Logout</button>
+                    <button className="logout-button" onClick={handleLogout}>Logout</button>
                     {location.pathname !== '/dashboard' && (
                         <button className="back-button" onClick={handleBackClick}>Back</button>
                     )}
