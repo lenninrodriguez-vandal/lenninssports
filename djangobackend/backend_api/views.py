@@ -406,7 +406,7 @@ def teams_by_league(request):
     data = cache.get(cache_key)
 
     if not data:
-        url = f"lookup_all_teams.php?id={league_id}"
+        url = f"search_all_teams.php?id={league_id}"
         response = requests.get(BASE_SPORT_DB_URL + url)
         if response.status_code == 200:
             data = response.json()
