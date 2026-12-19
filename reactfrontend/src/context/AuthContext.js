@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,7 +15,9 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpiring, setSessionExpiring] = useState(false);
-  const [logoutTimeout, setLogoutTimeout] = useState(null);
+  const logoutTimeoutRef = useRef(null);
+  const modalTimeoutRef = useRef(null);
+  const handleLogoutRef = useRef(null);
 
   const expiring_modal_style = {
     position: 'absolute',
@@ -42,7 +44,7 @@ export const AuthProvider = ({ children }) => {
     );
   };
 
-  const checkAuthStatus = () => {
+  const checkAuthStatus = useCallback(() => {
     setLoading(true);
     try {
       const cookies = document.cookie.split("; ").reduce((acc, cookie) => {
@@ -57,7 +59,8 @@ export const AuthProvider = ({ children }) => {
       if (expiryTimestamp && expiryTimestamp > currentTime) {
         setIsAuthenticated(true);
         
-        if (logoutTimeout) clearTimeout(logoutTimeout);
+        if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
+        if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
 
         const warningTime = 120; // 2 minutes
 
@@ -65,11 +68,12 @@ export const AuthProvider = ({ children }) => {
         const timeUntilExpiry = expiryTimestamp - currentTime;
         if (timeUntilExpiry <= warningTime) { // 300 seconds = 5 minutes
           setSessionExpiring(true);
-          setLogoutTimeout(setTimeout(handleLogout, timeUntilExpiry * 1000));
+          logoutTimeoutRef.current = setTimeout(() => handleLogoutRef.current?.(), timeUntilExpiry * 1000);
         }
 
         // Set timeout to trigger session expiration modal
-        setTimeout(() => {
+        if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
+        modalTimeoutRef.current = setTimeout(() => {
           setSessionExpiring(true);
         }, Math.max(timeUntilExpiry - warningTime, 0) * 1000);
       } else {
@@ -82,7 +86,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const handleOnClose = (event, reason) => {
     if (reason && reason === "backdropClick") return;
@@ -90,8 +94,11 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuthStatus();
-    // eslint-disable-next-line
-  }, []);
+    return () => {
+      if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
+      if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
+    };
+  }, [checkAuthStatus]);
 
   const handleRefresh = async () => {
     try {
@@ -104,7 +111,7 @@ export const AuthProvider = ({ children }) => {
       if (response.ok) {
         checkAuthStatus();
         setSessionExpiring(false);
-        if (logoutTimeout) clearTimeout(logoutTimeout);
+        if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
       }else if (response.status === 401) {
         checkAuthStatus();
       }
@@ -125,7 +132,7 @@ export const AuthProvider = ({ children }) => {
             checkAuthStatus(); // Update authentication state
             setIsAuthenticated(false);
             setSessionExpiring(false);
-            if (logoutTimeout) clearTimeout(logoutTimeout);
+            if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
             // window.location.href = "/login";
         } else {
             console.error("Logout failed");
@@ -134,6 +141,8 @@ export const AuthProvider = ({ children }) => {
         console.error("Error during logout:", err);
     }
   };
+
+  handleLogoutRef.current = handleLogout;
 
   if (loading) {
     return <div style={{ background: "#1e3c72", minHeight: "100vh" }}></div>;
