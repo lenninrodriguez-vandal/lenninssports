@@ -98,7 +98,7 @@ const LiveGames = ({ games, refreshLiveGames, lastRefreshed, isRefreshing }) => 
         <p className="no-live-games">No Live Games at the moment.</p>
       )}
       <div className="refresh-button-container">
-        <button style={{display: "contents", color: "#A5ACAF", cursor: "pointer"}} onClick={handleRefresh} disabled={isRefreshing}>
+        <button onClick={handleRefresh} disabled={isRefreshing} aria-label="Refresh live games">
           <FaSyncAlt className={isRefreshing ? "spinning" : ""} />
         </button>
       {lastRefreshed && <span style={{color: "#A5ACAF", fontStyle: isRefreshing ? "italic" : "normal"}}>{isRefreshing ? "Refreshing..." : `Last refreshed: ${lastRefreshed}`}</span>}

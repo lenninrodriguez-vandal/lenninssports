@@ -69,7 +69,7 @@ const FavoriteTeams = ({ teams }) => {
     
   return (
     <section>
-      <div style={{display: 'inline-flex', alignItems: "center"}}>
+      <div className="favorite-section-heading">
         <h2 className='section-header'>{firstName ? `${firstName}'s`: "Favorite"} Teams</h2>
         <Button className="edit-teams-button" variant='contained' size='small' onClick={() => navigate('/add-teams')}>
           <IoIosAdd size={40}/>

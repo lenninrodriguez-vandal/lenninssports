@@ -66,7 +66,7 @@ const TeamDetails = () => {
     }, [BACKEND_URL, teamId]);
 
     const fetchRSS = useCallback(async () => {
-        if (!teamDetails || teamDetails.strRSS === "") {
+        if (!teamDetails?.strRSS) {
             setRSSArticles([])
             setRSSLoading(false)
             return
@@ -127,12 +127,12 @@ const TeamDetails = () => {
             navigate("/not-found");
             return;
         }
+
         fetchPlayers();
         fetchTeamGames();
         fetchRSS();
         window.scrollTo(0, 0);
-        // eslint-disable-next-line
-    }, [teamDetails, navigate, fetchPlayers, fetchTeamGames]);
+    }, [teamDetails, navigate, fetchPlayers, fetchTeamGames, fetchRSS]);
 
     if (!teamDetails) return null;
 

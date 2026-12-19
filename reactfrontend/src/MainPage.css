@@ -1,10 +1,33 @@
 body {
-    padding-top: 59px;
+    padding-top: 72px;
+}
+
+.app-shell {
+    min-height: calc(100vh - 72px);
+    background:
+        radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.18), transparent 28rem),
+        linear-gradient(145deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
 }
 
 .content-wrapper {
-    padding: 20px 20px;
-    max-width: 1200px;
+    width: min(1180px, calc(100% - 40px));
+    min-height: calc(100vh - 72px);
     margin: 0 auto;
-  }
-  
+    padding: 28px 0 16px;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-top: 64px;
+    }
+
+    .app-shell,
+    .content-wrapper {
+        min-height: calc(100vh - 64px);
+    }
+
+    .content-wrapper {
+        width: min(100% - 24px, 1180px);
+        padding-top: 20px;
+    }
+}
