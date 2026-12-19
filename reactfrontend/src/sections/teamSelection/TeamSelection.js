@@ -97,11 +97,11 @@ const TeamSelection = () => {
     useEffect(() => {
         const fetchAllTeams = async () => {
             try {
-                const teamPromises = selectedTeams.map(team => fetchTeam(team)); 
+                const teamPromises = favoriteTeams.map(team => fetchTeam(team));
                 const teamResults = await Promise.all(teamPromises); // Fetch all in parallel
     
                 // Convert results into an object with team IDs as keys
-                const details = selectedTeams.reduce((acc, team, index) => {
+                const details = favoriteTeams.reduce((acc, team, index) => {
                     acc[team] = teamResults[index];
                     return acc;
                 }, {});
@@ -112,24 +112,24 @@ const TeamSelection = () => {
             }
         };
     
-        if (selectedTeams.length > 0) {
+        if (favoriteTeams.length > 0) {
             fetchAllTeams();
         }
-        // eslint-disable-next-line
-    }, []); 
+    }, [favoriteTeams, fetchTeam]); 
     
 
     useEffect(() => {
         checkAuthStatus();
-
-        if (!isAuthenticated) {
-            navigate("/login");
-        }
         window.scrollTo(0, 0);
         fetchSports();
         fetchCountries();
-        // eslint-disable-next-line
-    }, []);
+    }, [checkAuthStatus, fetchSports, fetchCountries]);
+
+    useEffect(() => {
+        if (isAuthenticated === false) {
+            navigate("/login");
+        }
+    }, [isAuthenticated, navigate]);
 
     const onSave = () => {
         fetch(`${BACKEND_URL}update_favorites/`, {
@@ -228,8 +228,7 @@ const TeamSelection = () => {
             setLeagues([])
             setLeaguesLoading(false);
         }
-        // eslint-disable-next-line
-    }, [selectedCountry]);
+    }, [selectedCountry, selectedSport]);
 
     useEffect(() => {
         setTeams([]);
