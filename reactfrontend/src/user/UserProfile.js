@@ -58,10 +58,10 @@ const UserProfile = () => {
     
 
 
-    useEffect (() => {
+    useEffect(() => {
         checkAuthStatus();
         window.scrollTo(0, 0);
-    });
+    }, [checkAuthStatus]);
 
     return (
         <div style={{color: "white"}}>

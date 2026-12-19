@@ -18,13 +18,14 @@ const UserLogin = () => {
 
     useEffect(() => {
         checkAuthStatus();
-
-        if (isAuthenticated) {
-            navigate('/dashboard')
-        }
         window.scrollTo(0, 0);
-        // eslint-disable-next-line
-    }, []);
+    }, [checkAuthStatus]);
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/dashboard');
+        }
+    }, [isAuthenticated, navigate]);
 
     const handleLogin = async (e) => {
         setLoginLoading(true)

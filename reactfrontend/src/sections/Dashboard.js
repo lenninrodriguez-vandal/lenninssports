@@ -164,8 +164,7 @@ const Dashboard = () => {
             }, 300);
             
         }
-        // eslint-disable-next-line
-    }, [favoriteTeams]);
+    }, [fetchFavoriteTeams, fetchGames]);
 
     const refreshLiveGames = useCallback(async () => {
         try {
@@ -185,17 +184,20 @@ const Dashboard = () => {
     // games. If no live games, it will make the calls every 5 minutes.
     useEffect(() => {
         checkAuthStatus();
+    }, [checkAuthStatus]);
 
-        if (!isAuthenticated) {
+    useEffect(() => {
+        if (isAuthenticated === false) {
             navigate("/login");
         }
+    }, [isAuthenticated, navigate]);
 
-        fetchAllData(); 
+    useEffect(() => {
+        fetchAllData();
 
         const interval = setInterval(refreshLiveGames, liveGames.length > 0 ? 120000 : 300000);
         return () => clearInterval(interval);
-        // eslint-disable-next-line
-    }, [ refreshLiveGames, liveGames.length]);
+    }, [fetchAllData, refreshLiveGames, liveGames.length]);
 
 
     return (
