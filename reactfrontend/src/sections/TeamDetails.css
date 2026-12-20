@@ -1,113 +1,116 @@
 .team-details-container {
-    padding: 20px;
-    max-width: 800px;
-    margin: 0 auto;
-    font-family: Arial, sans-serif;
-    color: white;
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 28px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: var(--shadow-md);
+    color: var(--ink);
 }
 
 .team-details-container h3 {
-    font-size: 1.5rem;
-    margin-bottom: 10px;
+    margin: 22px 0 12px;
+    font-size: 1.15rem;
 }
 
 .team-name-details {
-    font-size: 2rem;
-    font-weight: bold;
+    margin: 0 0 16px;
     text-align: center;
-    margin-bottom: 20px;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
 }
 
 .team-logo-detail {
     text-align: center;
-    width: auto;
-    height: auto;
 }
 
 .team-logo-detail img {
-    width: 200px;
-    /* height: auto; */
-    height: 200px;
+    width: 180px;
+    height: 180px;
     object-fit: contain;
 }
 
 .team-info {
-    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 20px 0;
 }
 
 .team-info p {
-    font-size: 1rem;
-    margin: 5px 0;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
 }
 
 .team-colors {
     display: flex;
     align-items: center;
-    margin: 15px 0;
+    gap: 8px;
 }
+
+.team-colors p { margin: 0 4px 0 0; }
 
 .color-box {
-    width: 30px;
-    height: 30px;
-    margin: 5px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-}
-
-.team-description {
-    margin-bottom: 20px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
 }
 
 .team-description p {
-    font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.7;
+    color: #334155;
 }
 
 .team-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-top: 20px;
 }
 
-.team-socials p {
-    font-size: 1rem;
-}
-
-.team-socials a {
-    color: powderblue;
-    text-decoration: none;
-}
-
-.team-socials a:hover {
-    text-decoration: underline;
-}
+.team-socials p { margin: 0; }
+.team-socials a { color: var(--brand); font-weight: 700; text-decoration: none; }
+.team-socials a:hover { text-decoration: underline; }
 
 .see-more-button {
-    background-color: #007BFF;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
     color: white;
-    border: none;
-    padding: 8px 12px;
-    font-size: 14px;
-    cursor: pointer;
-    border-radius: 5px;
+    font-weight: 800;
 }
 
-.see-more-button:hover {
-    background-color: #0056b3;
-}
+.see-more-button:hover { background: var(--brand-dark); }
 
 .player-container {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
 }
 
 .player-card {
-    width: 140px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
     text-align: center;
 }
 
 .player-card img {
     width: 100px;
     height: 100px;
-    object-fit: cover;
+    object-fit: contain;
+}
+
+.player-card p {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
 }
 
 .upcoming-games-card div {
@@ -116,14 +119,20 @@
 }
 
 .upcoming-games-card img {
-    height: auto;
-    width: 20px;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.upcoming-games-card,
+.past-games tr {
+    border-bottom: 1px solid var(--border);
 }
 
 .rss-feed h2 {
-    color: white;
-    font-size: 1.5rem;
-    margin-bottom: 10px;
+    margin: 22px 0 10px;
+    color: var(--ink);
+    font-size: 1.15rem;
 }
 
 .rss-feed ul {
@@ -133,31 +142,17 @@
 }
 
 .rss-feed li {
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-.rss-feed li:last-child {
-    border-bottom: none;
-}
+.rss-feed li:last-child { border-bottom: 0; }
+.rss-feed a { color: var(--brand); text-decoration: none; font-weight: 800; }
+.rss-feed a:hover { text-decoration: underline; }
+.rss-feed small { color: var(--muted); display: block; margin-top: 4px; }
 
-.rss-feed a {
-    color: #A5ACAF;
-    /* color: #69BE28; */
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 1.1rem;
+@media (max-width: 600px) {
+    .team-details-container { padding: 20px 16px; }
+    .team-info { grid-template-columns: 1fr; }
+    .team-details-container table { display: block; overflow-x: auto; }
 }
-
-.rss-feed a:hover {
-    color: #C5CFD6;
-    text-decoration: underline;
-}
-
-.rss-feed small {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
-    display: block;
-    margin-top: 5px;
-}
-

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [sessionExpiring, setSessionExpiring] = useState(false);
   const logoutTimeoutRef = useRef(null);
+  const modalTimeoutRef = useRef(null);
 
   const expiring_modal_style = {
     position: 'absolute',
@@ -78,6 +79,7 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(true);
         
         if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
+        if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
 
         const warningTime = 120; // 2 minutes
 
@@ -89,7 +91,8 @@ export const AuthProvider = ({ children }) => {
         }
 
         // Set timeout to trigger session expiration modal
-        setTimeout(() => {
+        if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
+        modalTimeoutRef.current = setTimeout(() => {
           setSessionExpiring(true);
         }, Math.max(timeUntilExpiry - warningTime, 0) * 1000);
       } else {
@@ -110,6 +113,10 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuthStatus();
+    return () => {
+      if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
+      if (modalTimeoutRef.current) clearTimeout(modalTimeoutRef.current);
+    };
   }, [checkAuthStatus]);
 
   const handleRefresh = async () => {

@@ -6,6 +6,7 @@ import UpcomingGames from "./UpcomingGames";
 import Results from "./Results";
 import { useFavoriteTeams } from "../context/favoritesContext";
 import { useAuth } from "../context/AuthContext";
+import './Dashboard.css';
 import PacmanLoader from "react-spinners/PacmanLoader";
 
 
@@ -184,22 +185,26 @@ const Dashboard = () => {
     // games. If no live games, it will make the calls every 5 minutes.
     useEffect(() => {
         checkAuthStatus();
+    }, [checkAuthStatus]);
 
-        if (!isAuthenticated) {
+    useEffect(() => {
+        if (isAuthenticated === false) {
             navigate("/login");
         }
+    }, [isAuthenticated, navigate]);
 
-        fetchAllData(); 
+    useEffect(() => {
+        fetchAllData();
 
         const interval = setInterval(refreshLiveGames, liveGames.length > 0 ? 120000 : 300000);
         return () => clearInterval(interval);
-    }, [checkAuthStatus, fetchAllData, isAuthenticated, liveGames.length, navigate, refreshLiveGames]);
+    }, [fetchAllData, refreshLiveGames, liveGames.length]);
 
 
     return (
-        <section>
+        <section className="dashboard-page">
             {LoadingState ? (
-            <div style={{ display: "flex", justifyContent: "center", margin: "25vh 13vw 25vh 0" }}>
+            <div className="dashboard-loading">
                 <PacmanLoader color="#3498db" size={60} />
             </div>
             ) : (

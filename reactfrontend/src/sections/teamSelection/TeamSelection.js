@@ -32,6 +32,7 @@ const TeamSelection = () => {
     const [selectedSingleTeam, setSelectedSingleTeam] = useState("");
     const [leaguesLoading, setLeaguesLoading] = useState(false);
     const [teamsLoading, setTeamsLoading] = useState(false);
+    const [teamsError, setTeamsError] = useState("");
 
     const navigate = useNavigate();
 
@@ -96,11 +97,11 @@ const TeamSelection = () => {
     useEffect(() => {
         const fetchAllTeams = async () => {
             try {
-                const teamPromises = selectedTeams.map(team => fetchTeam(team)); 
+                const teamPromises = favoriteTeams.map(team => fetchTeam(team));
                 const teamResults = await Promise.all(teamPromises); // Fetch all in parallel
     
                 // Convert results into an object with team IDs as keys
-                const details = selectedTeams.reduce((acc, team, index) => {
+                const details = favoriteTeams.reduce((acc, team, index) => {
                     acc[team] = teamResults[index];
                     return acc;
                 }, {});
@@ -111,24 +112,26 @@ const TeamSelection = () => {
             }
         };
     
-        if (selectedTeams.length > 0) {
+        if (favoriteTeams.length > 0) {
             fetchAllTeams();
         } else {
             setTeamDetails({});
         }
-    }, [fetchTeam, selectedTeams]); 
+    }, [favoriteTeams, fetchTeam]);
     
 
     useEffect(() => {
         checkAuthStatus();
-
-        if (!isAuthenticated) {
-            navigate("/login");
-        }
         window.scrollTo(0, 0);
         fetchSports();
         fetchCountries();
-    }, [checkAuthStatus, fetchCountries, fetchSports, isAuthenticated, navigate]);
+    }, [checkAuthStatus, fetchSports, fetchCountries]);
+
+    useEffect(() => {
+        if (isAuthenticated === false) {
+            navigate("/login");
+        }
+    }, [isAuthenticated, navigate]);
 
     const onSave = () => {
         fetch(`${BACKEND_URL}update_favorites/`, {
@@ -223,8 +226,10 @@ const TeamSelection = () => {
     }, [selectedCountry, selectedSport]);
 
     useEffect(() => {
-        setTeamsLoading(true);
+        setTeams([]);
+        setTeamsError("");
         if (selectedLeague) {
+            setTeamsLoading(true);
             fetch(`${BACKEND_URL}teams_by_league?league_id=${selectedLeague}`, {
                 method: "GET",
                 headers: {
@@ -232,22 +237,32 @@ const TeamSelection = () => {
                 },
                 credentials: "include"
             })
-            .then((res) => res.json())
-            .then((data) => {
-                setTeams(data.teams || [])
-                setTeamsLoading(false)
+            .then(async (res) => {
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "Failed to retrieve teams.");
+                }
+                setTeams(data.teams || []);
             })
+            .catch((err) => {
+                console.error("Error fetching teams:", err);
+                setTeamsError("Unable to load teams. Please try again.");
+            })
+            .finally(() => setTeamsLoading(false));
         } else {
-            setTeams([])
             setTeamsLoading(false);
         }
     }, [selectedLeague]);
     
 
     return (
-        <div className="team-selection-container" style={{color: "white"}}>
-            <h2>Select Your Favorite Teams</h2>
-            <Box sx={{ minWidth: 120, maxWidth: 280 }}>
+        <div className="team-selection-container">
+            <header className="team-selection-header">
+                <h2>Select Your Favorite Teams</h2>
+                <p>Choose the clubs you follow and build a dashboard tailored to your season.</p>
+            </header>
+            <section className="team-selection-panel">
+            <div className="team-filter-grid">
                 <FormControl fullWidth>
                     <InputLabel id="sport-label">Sport</InputLabel>
                     <Select
@@ -262,7 +277,7 @@ const TeamSelection = () => {
                         ))}
                     </Select>
                 </FormControl>
-                <FormControl fullWidth style={{marginTop: "30px"}}>
+                <FormControl fullWidth>
                     <InputLabel id="country-label">Country</InputLabel>
                     <Select
                         labelId="country-label"
@@ -282,7 +297,7 @@ const TeamSelection = () => {
                         ))}
                     </Select>
                 </FormControl>
-                <FormControl fullWidth style={{marginTop: "30px"}}>
+                <FormControl fullWidth>
                     <InputLabel id="league-label">League</InputLabel>
                     <Select
                         labelId="league-label"
@@ -303,7 +318,7 @@ const TeamSelection = () => {
                         )))}
                     </Select>
                 </FormControl>
-                <FormControl fullWidth style={{marginTop: "30px"}}>
+                <FormControl fullWidth>
                     <InputLabel id="team-label">Team</InputLabel>
                     <Select
                         labelId="team-label"
@@ -318,15 +333,17 @@ const TeamSelection = () => {
                                     <PulseLoader size={10}/>
                                 </Box>
                             </MenuItem>
+                        ) : teamsError ? (
+                            <MenuItem disabled>{teamsError}</MenuItem>
                         ) : 
                         (teams.map((team) => (
                             <MenuItem key={team.idTeam} value={team.idTeam}><img style={{height: "20px", width:"20px", marginRight: "5px"}} alt={`${team.strTeam} Logo`} src={team.strBadge + "/preview"}/>{team.strTeam}</MenuItem>
                         )))}
                     </Select>
                 </FormControl>
-            </Box>
-            <div style={{marginTop: "25px"}}>
-                <Stack direction="row" spacing={2}>
+            </div>
+            <div className="team-selection-actions">
+                <Stack direction="row" spacing={1}>
                     <Button 
                     variant="contained"
                     disabled={selectedSingleTeam !== "" ? false : true}
@@ -335,16 +352,21 @@ const TeamSelection = () => {
                     <Button variant="outlined" onClick={handleClearFilters}>Clear Filters</Button>
                 </Stack>
             </div>
-            <h3>Selected Teams:</h3>
-            <div style={{display: "flex", flexWrap: "wrap"}}>
+            <div className="selected-teams-section">
+            <div className="selected-teams-heading">
+                <h3>Selected teams</h3>
+                <span className="selected-teams-count">{selectedTeams.length} / 10 selected</span>
+            </div>
+            <div className="selected-teams-grid">
                 {selectedTeams.map((team) => {
                     const team_details = teamDetails[team];
                     if (!team_details) return <BounceLoader/>;
                     return(
                         <div className="selected-team-div" key={team_details.idTeam}>
                             <img src={team_details.strBadge + '/preview'} alt={`${team_details.strTeam} Logo`} style={{height: "50px", width:"50px"}}/>
+                            <span className="selected-team-name">{team_details.strTeam}</span>
                             <button className="remove-button"
-                            style={{display: "contents", cursor: "pointer", color: "white"}}
+                            aria-label={`Remove ${team_details.strTeam}`}
                             onClick={() => handleRemoveTeam(team_details.idTeam)}
                             >
                                 <MdCancel/>
@@ -353,16 +375,17 @@ const TeamSelection = () => {
                     );
                 })}
             </div>
-            <div style={{marginTop: "25px"}}>
-                <Stack direction="row" spacing={2}>
+            </div>
+            <div className="team-selection-footer">
+                <Stack direction="row" spacing={1}>
                     <Button 
                     variant="contained"
-                    sx={{backgroundColor: "green"}}
+                    sx={{ backgroundColor: "#25a67a" }}
                     onClick={onSave}
                     >Save</Button>
                     <Button 
                     variant="outlined" 
-                    sx={{color: "#D32F2F", borderColor: "#D32F2F","&:hover": {
+                    sx={{color: "#ff9f9f", borderColor: "rgba(255,159,159,.28)","&:hover": {
                         borderColor: "#B71C1C", // Darker red on hover
                         backgroundColor: "rgba(211, 47, 47, 0.1)", // Light red background on hover
 
@@ -371,6 +394,7 @@ const TeamSelection = () => {
                     >Cancel Changes</Button>
                 </Stack>
             </div>
+            </section>
         </div>
     );
 };
