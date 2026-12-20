@@ -114,8 +114,10 @@ const TeamSelection = () => {
     
         if (favoriteTeams.length > 0) {
             fetchAllTeams();
+        } else {
+            setTeamDetails({});
         }
-    }, [favoriteTeams, fetchTeam]); 
+    }, [favoriteTeams, fetchTeam]);
     
 
     useEffect(() => {
@@ -170,7 +172,7 @@ const TeamSelection = () => {
         });
     };   
 
-    const handleAddTeam = async () => {
+    const handleAddTeam = () => {
         if (selectedTeams.length > 9) {
             window.alert("You have hit the max of 10 teams. Please remove a team to add more.");
             return;
@@ -179,15 +181,8 @@ const TeamSelection = () => {
             window.alert("Team is already in your favorites!");
             return;
         }
-        // Add team to selectedTeams
         const newSelectedTeams = [...selectedTeams, selectedSingleTeam];
         setSelectedTeams(newSelectedTeams);
-    
-        // Fetch details for the newly added team only if not already present
-        if (!teamDetails[selectedSingleTeam]) {
-            const detail = await fetchTeam(selectedSingleTeam);
-            setTeamDetails(prevDetails => ({ ...prevDetails, [selectedSingleTeam]: detail }));
-        }
     };
 
     const handleClearFilters = () => {
