@@ -113,9 +113,10 @@ const TeamSelection = () => {
     
         if (selectedTeams.length > 0) {
             fetchAllTeams();
+        } else {
+            setTeamDetails({});
         }
-        // eslint-disable-next-line
-    }, []); 
+    }, [fetchTeam, selectedTeams]); 
     
 
     useEffect(() => {
@@ -127,8 +128,7 @@ const TeamSelection = () => {
         window.scrollTo(0, 0);
         fetchSports();
         fetchCountries();
-        // eslint-disable-next-line
-    }, []);
+    }, [checkAuthStatus, fetchCountries, fetchSports, isAuthenticated, navigate]);
 
     const onSave = () => {
         fetch(`${BACKEND_URL}update_favorites/`, {
@@ -169,7 +169,7 @@ const TeamSelection = () => {
         });
     };   
 
-    const handleAddTeam = async () => {
+    const handleAddTeam = () => {
         if (selectedTeams.length > 9) {
             window.alert("You have hit the max of 10 teams. Please remove a team to add more.");
             return;
@@ -178,15 +178,8 @@ const TeamSelection = () => {
             window.alert("Team is already in your favorites!");
             return;
         }
-        // Add team to selectedTeams
         const newSelectedTeams = [...selectedTeams, selectedSingleTeam];
         setSelectedTeams(newSelectedTeams);
-    
-        // Fetch details for the newly added team only if not already present
-        if (!teamDetails[selectedSingleTeam]) {
-            const detail = await fetchTeam(selectedSingleTeam);
-            setTeamDetails(prevDetails => ({ ...prevDetails, [selectedSingleTeam]: detail }));
-        }
     };
 
     const handleClearFilters = () => {
@@ -227,8 +220,7 @@ const TeamSelection = () => {
             setLeagues([])
             setLeaguesLoading(false);
         }
-        // eslint-disable-next-line
-    }, [selectedCountry]);
+    }, [selectedCountry, selectedSport]);
 
     useEffect(() => {
         setTeamsLoading(true);

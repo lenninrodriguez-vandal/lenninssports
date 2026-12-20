@@ -164,8 +164,7 @@ const Dashboard = () => {
             }, 300);
             
         }
-        // eslint-disable-next-line
-    }, [favoriteTeams]);
+    }, [fetchFavoriteTeams, fetchGames]);
 
     const refreshLiveGames = useCallback(async () => {
         try {
@@ -194,8 +193,7 @@ const Dashboard = () => {
 
         const interval = setInterval(refreshLiveGames, liveGames.length > 0 ? 120000 : 300000);
         return () => clearInterval(interval);
-        // eslint-disable-next-line
-    }, [ refreshLiveGames, liveGames.length]);
+    }, [checkAuthStatus, fetchAllData, isAuthenticated, liveGames.length, navigate, refreshLiveGames]);
 
 
     return (

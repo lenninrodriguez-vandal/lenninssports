@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpiring, setSessionExpiring] = useState(false);
-  const [logoutTimeout, setLogoutTimeout] = useState(null);
+  const logoutTimeoutRef = useRef(null);
 
   const expiring_modal_style = {
     position: 'absolute',
@@ -42,7 +42,27 @@ export const AuthProvider = ({ children }) => {
     );
   };
 
-  const checkAuthStatus = () => {
+  const handleLogout = useCallback(async () => {
+    try {
+      const response = await fetch(`${BACKEND_URL}logout/`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (response.ok) {
+        setIsAuthenticated(false);
+        setSessionExpiring(false);
+        if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
+      } else {
+        console.error("Logout failed");
+      }
+    } catch (err) {
+      console.error("Error during logout:", err);
+    }
+  }, []);
+
+  const checkAuthStatus = useCallback(() => {
     setLoading(true);
     try {
       const cookies = document.cookie.split("; ").reduce((acc, cookie) => {
@@ -57,7 +77,7 @@ export const AuthProvider = ({ children }) => {
       if (expiryTimestamp && expiryTimestamp > currentTime) {
         setIsAuthenticated(true);
         
-        if (logoutTimeout) clearTimeout(logoutTimeout);
+        if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
 
         const warningTime = 120; // 2 minutes
 
@@ -65,7 +85,7 @@ export const AuthProvider = ({ children }) => {
         const timeUntilExpiry = expiryTimestamp - currentTime;
         if (timeUntilExpiry <= warningTime) { // 300 seconds = 5 minutes
           setSessionExpiring(true);
-          setLogoutTimeout(setTimeout(handleLogout, timeUntilExpiry * 1000));
+          logoutTimeoutRef.current = setTimeout(handleLogout, timeUntilExpiry * 1000);
         }
 
         // Set timeout to trigger session expiration modal
@@ -82,7 +102,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [handleLogout]);
 
   const handleOnClose = (event, reason) => {
     if (reason && reason === "backdropClick") return;
@@ -90,8 +110,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuthStatus();
-    // eslint-disable-next-line
-  }, []);
+  }, [checkAuthStatus]);
 
   const handleRefresh = async () => {
     try {
@@ -104,34 +123,12 @@ export const AuthProvider = ({ children }) => {
       if (response.ok) {
         checkAuthStatus();
         setSessionExpiring(false);
-        if (logoutTimeout) clearTimeout(logoutTimeout);
+        if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
       }else if (response.status === 401) {
         checkAuthStatus();
       }
     } catch (err) {
       console.error("Failed to refresh!")
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-        const response = await fetch(`${BACKEND_URL}logout/`, {
-            method: "POST",
-            credentials: "include", // Ensure cookies are sent with the request
-            headers: { "Content-Type": "application/json" },
-        });
-
-        if (response.ok) {
-            checkAuthStatus(); // Update authentication state
-            setIsAuthenticated(false);
-            setSessionExpiring(false);
-            if (logoutTimeout) clearTimeout(logoutTimeout);
-            // window.location.href = "/login";
-        } else {
-            console.error("Logout failed");
-        }
-    } catch (err) {
-        console.error("Error during logout:", err);
     }
   };
 
